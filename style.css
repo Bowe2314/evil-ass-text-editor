@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'NotoSansMayanNumerals';
-  src: url('./NotoSansMayanNumerals-Regular.ttf') format('ttf'),
+  src: url('./NotoSansMayanNumerals-Regular.ttf') format('truetype');
 }
 
 :root {
@@ -70,6 +70,20 @@ body {
 
 #working-area {
     width: 100vw;
-    top: 30px;
-    background-color: aqua;
+    height: calc(100vh - 30px); /* the whole window minus the 30px top bar */
+    background-color: var(--primary-bg-color);
+}
+
+textarea {
+  display: block; /* stops the small gap under it */
+  resize: none; /* no drag corner, so it can't grow bigger than the div */
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px; /* Optional: internal spacing */
+  border: none;
+  outline: none; /* no bright ring around it while you type */
+  background-color: var(--primary-bg-color);
+  color: var(--primary-text-color);
 }
