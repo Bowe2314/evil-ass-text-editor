@@ -1,0 +1,9 @@
+# Installed packages - restored with "npm install" (pull.bat does this for you)
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Secrets
+.env

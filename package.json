@@ -1,0 +1,19 @@
+{
+  "name": "text-editor",
+  "version": "1.0.0",
+  "description": "Super tuff and cool text editor",
+  "author": "Bowe2314",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "electron": "^45.5.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0"
+  }
+}
