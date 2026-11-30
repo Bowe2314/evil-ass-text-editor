@@ -27,7 +27,10 @@ module.exports = [
         files: ["renderer.js"],
         languageOptions: {
             sourceType: "script",
-            globals: globals.browser,
+            globals: {
+                ...globals.browser,
+                mDropdown: "readonly", // from node_modules/m-dropdown/standalone/m-dropdown.js
+            },
         },
     },
 ];

@@ -1,3 +1,8 @@
+@font-face {
+  font-family: 'NotoSansMayanNumerals';
+  src: url('./NotoSansMayanNumerals-Regular.ttf') format('ttf'),
+}
+
 :root {
     --primary-bg-color: rgb(20, 21, 23);
     --secondary-bg-color: rgb(38, 39, 41);
@@ -5,6 +10,7 @@
 }
 
 body {
+    font-family: 'NotoSansMayanNumerals', sans-serif;
     margin: 0%;
     background-color: var(--primary-bg-color);
     color: var(--primary-text-color);
@@ -37,4 +43,27 @@ body {
     border-style: none;
     app-region: no-drag;
     color: var(--primary-text-color);
+}
+
+#top-menu-bar .m-dropdown {
+    display: flex;
+    height: 30px;
+    app-region: no-drag;
+}
+
+#top-menu-bar .m-dropdown-menu {
+    margin: 0;
+    padding: 4px 0;
+    background-color: var(--secondary-bg-color);
+    color: var(--primary-text-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    app-region: no-drag;
+}
+
+#top-menu-bar .m-dropdown-menu > li {
+    cursor: default;
+}
+
+#top-menu-bar .m-dropdown-menu > li:hover {
+    background-color: rgb(58, 59, 61);
 }

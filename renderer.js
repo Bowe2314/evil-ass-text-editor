@@ -1,9 +1,15 @@
-const FileButton = document.getElementById('file-button')
+document.querySelectorAll('#top-menu-bar .m-dropdown').forEach((dropdown) => {
+    const toggleButton = dropdown.querySelector('[data-m-toggle="dropdown"]');
+    const menu = dropdown.querySelector('.m-dropdown-menu');
+    const isOpen = () => menu.classList.contains('m-open');
 
-console.log("JS running")
+    dropdown.addEventListener('mouseenter', () => {
+        if (!isOpen()) mDropdown.toggle(toggleButton);
+    });
 
-FileButton.addEventListener("mouseover", Hover);
-
-function Hover() {
-    alert("hover");
-};
+    dropdown.addEventListener('mouseleave', () => {
+        if (isOpen()) mDropdown.toggle(toggleButton);
+    });
+    
+    toggleButton.addEventListener('click', (event) => event.stopPropagation());
+});
