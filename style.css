@@ -67,3 +67,9 @@ body {
 #top-menu-bar .m-dropdown-menu > li:hover {
     background-color: rgb(58, 59, 61);
 }
+
+#working-area {
+    width: 100%;
+    top: 30px;
+    background-color: aqua;
+}
