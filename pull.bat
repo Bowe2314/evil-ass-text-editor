@@ -5,6 +5,9 @@ rem  pull.bat - downloads the latest version from GitHub into this
 rem  folder, then runs "npm install" so node_modules is up to date.
 rem ------------------------------------------------------------------
 
+rem The GitHub repository this project always pulls from
+set "REPO_URL=https://github.com/Bowe2314/evil-ass-text-editor"
+
 rem Always work in the folder this .bat file lives in
 cd /d "%~dp0"
 
@@ -22,7 +25,7 @@ echo This folder is not linked to GitHub yet.
 rem Warn if there is anything here besides pull.bat itself
 set "OTHER_FILES="
 for /f "delims=" %%f in ('dir /b /a 2^>nul ^| findstr /v /i /x "pull.bat"') do set "OTHER_FILES=1"
-if not defined OTHER_FILES goto :ask_url
+if not defined OTHER_FILES goto :download
 echo.
 echo WARNING: this folder already has files in it. Any file with the
 echo same name as one on GitHub will be replaced by the GitHub version.
@@ -33,18 +36,12 @@ if /i not "%OK%"=="Y" (
     goto :fail
 )
 
-:ask_url
-set "REPO_URL="
-set /p "REPO_URL=Paste the GitHub repo URL: "
-if "%REPO_URL%"=="" (
-    echo No URL entered.
-    goto :fail
-)
+:download
 git init -b main
 if errorlevel 1 goto :fail
 git remote add origin "%REPO_URL%"
 if errorlevel 1 goto :fail
-echo Downloading the project from GitHub...
+echo Downloading the project from %REPO_URL%
 git fetch origin
 if errorlevel 1 goto :fail
 
@@ -58,11 +55,14 @@ if errorlevel 1 goto :fail
 goto :install
 
 :check_remote
+rem Always point at the fixed GitHub repository
 git remote get-url origin >nul 2>&1
 if errorlevel 1 (
-    echo This folder has no GitHub link yet. Run publish.bat first.
-    goto :fail
+    git remote add origin "%REPO_URL%"
+) else (
+    git remote set-url origin "%REPO_URL%"
 )
+if errorlevel 1 goto :fail
 
 for /f "delims=" %%b in ('git branch --show-current') do set "BRANCH=%%b"
 if "%BRANCH%"=="" (
@@ -71,7 +71,7 @@ if "%BRANCH%"=="" (
 )
 
 rem --- Download and merge the latest changes ---------------------------
-echo Getting the latest changes from GitHub...
+echo Getting the latest changes from %REPO_URL%
 rem --autostash keeps any unsaved local edits safe during the pull
 git pull --no-rebase --no-edit --autostash origin "%BRANCH%"
 if errorlevel 1 (

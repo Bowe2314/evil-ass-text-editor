@@ -6,6 +6,9 @@ rem  to GitHub. node_modules is skipped (see .gitignore); pull.bat
 rem  reinstalls it with "npm install".
 rem ------------------------------------------------------------------
 
+rem The GitHub repository this project always publishes to
+set "REPO_URL=https://github.com/Bowe2314/evil-ass-text-editor"
+
 rem Always work in the folder this .bat file lives in
 cd /d "%~dp0"
 
@@ -22,22 +25,15 @@ git init -b main
 if errorlevel 1 goto :fail
 
 :check_remote
-rem --- First run: connect to the GitHub repository ---------------------
+rem --- Always point at the fixed GitHub repository ----------------------
 git remote get-url origin >nul 2>&1
-if not errorlevel 1 goto :commit
-echo.
-echo This folder is not linked to GitHub yet.
-echo 1. Make a new repository on github.com (leave it EMPTY: no README).
-echo 2. Copy its URL, e.g. https://github.com/yourname/text-editor.git
-echo.
-set "REPO_URL="
-set /p "REPO_URL=Paste the GitHub repo URL: "
-if "%REPO_URL%"=="" (
-    echo No URL entered.
-    goto :fail
+if errorlevel 1 (
+    git remote add origin "%REPO_URL%"
+) else (
+    git remote set-url origin "%REPO_URL%"
 )
-git remote add origin "%REPO_URL%"
 if errorlevel 1 goto :fail
+echo Publishing to %REPO_URL%
 
 :commit
 rem --- Stage and commit everything that changed ------------------------
