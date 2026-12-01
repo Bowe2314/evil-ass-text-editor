@@ -4,6 +4,7 @@ node_modules/
 # Logs
 npm-debug.log*
 *.log
+*.bat
 
 # Secrets
 .env
