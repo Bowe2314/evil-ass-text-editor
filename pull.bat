@@ -12,6 +12,7 @@ set "BRANCH="
 set "MAX_RETRIES=3"
 
 cd /d "%~dp0"
+if errorlevel 1 goto :fail
 
 rem --------------------------------------------------
 rem Colors
@@ -57,7 +58,7 @@ if errorlevel 1 (
     goto :fail
 )
 
-echo %GREEN%  Node.js package manager found.%RESET%
+echo %GREEN%  npm installation found.%RESET%
 echo.
 
 rem --------------------------------------------------
@@ -71,7 +72,6 @@ if exist ".git" goto :check_remote
 echo %YELLOW%  This folder is not linked to GitHub yet.%RESET%
 echo.
 
-rem Check for existing files
 set "OTHER_FILES="
 
 for /f "delims=" %%f in ('dir /b /a 2^>nul ^| findstr /v /i /x "pull.bat"') do (
@@ -80,7 +80,7 @@ for /f "delims=" %%f in ('dir /b /a 2^>nul ^| findstr /v /i /x "pull.bat"') do (
 
 if defined OTHER_FILES (
     echo %YELLOW%  WARNING: This folder already contains files.%RESET%
-    echo %GRAY%  Files with matching names may be replaced.%RESET%
+    echo %GRAY%  Matching files may be replaced during checkout.%RESET%
     echo.
 
     set "OK="
@@ -111,15 +111,21 @@ if errorlevel 1 (
 if errorlevel 1 goto :fail
 
 echo %GREEN%  Repository configured.%RESET%
+echo.
 
 rem --------------------------------------------------
-rem Detect Branch
+rem Detect Default Branch
 rem --------------------------------------------------
 
 echo %GRAY%  Detecting GitHub default branch...%RESET%
 
 git fetch origin
-if errorlevel 1 goto :fail
+if errorlevel 1 (
+    echo %RED%  ERROR: Could not fetch from GitHub.%RESET%
+    goto :fail
+)
+
+set "BRANCH="
 
 git remote set-head origin -a >nul 2>&1
 
@@ -142,7 +148,11 @@ rem --------------------------------------------------
 
 echo %CYAN%[3/5] Downloading latest changes%RESET%
 
-if not exist ".git\refs\heads\!BRANCH!" (
+git show-ref --verify --quiet "refs/heads/!BRANCH!"
+
+if errorlevel 1 (
+    echo %GRAY%  Creating local tracking branch...%RESET%
+
     git checkout -f -B "!BRANCH!" --track "origin/!BRANCH!"
     if errorlevel 1 goto :fail
 
@@ -154,7 +164,7 @@ for /f "delims=" %%b in ('git branch --show-current') do (
 )
 
 if not "!CURRENT_BRANCH!"=="!BRANCH!" (
-    echo %YELLOW%  Switching to default branch...%RESET%
+    echo %GRAY%  Switching to default branch...%RESET%
 
     git checkout "!BRANCH!"
     if errorlevel 1 goto :fail
@@ -167,16 +177,16 @@ git pull --no-rebase --no-edit --autostash origin "!BRANCH!"
 if errorlevel 1 (
     echo.
     echo %RED%  ERROR: Git synchronization failed.%RESET%
-    echo %YELLOW%  A merge conflict or local repository issue may exist.%RESET%
-    echo %GRAY%  Resolve the issue and run this updater again.%RESET%
+    echo %YELLOW%  Check for merge conflicts or local repository issues.%RESET%
     goto :fail
 )
 
+echo.
 echo %GREEN%  Repository successfully synchronized.%RESET%
 echo.
 
 rem --------------------------------------------------
-rem Update Dependencies
+rem Install Dependencies
 rem --------------------------------------------------
 
 :install
@@ -233,7 +243,7 @@ rem --------------------------------------------------
 
 echo.
 echo %RED%  ========================================%RESET%
-echo %RED%             UPDATE FAILED%RESET%
+echo %RED%               UPDATE FAILED%RESET%
 echo %RED%  ========================================%RESET%
 echo.
 echo %YELLOW%  Review the error messages above.%RESET%
