@@ -1,108 +1,244 @@
+```bat
 @echo off
-setlocal
-rem ------------------------------------------------------------------
-rem  pull.bat - downloads the latest version from GitHub into this
-rem  folder, then runs "npm install" so node_modules is up to date.
-rem ------------------------------------------------------------------
+setlocal EnableExtensions EnableDelayedExpansion
+title Evil Ass Text Editor - Git Updater
 
-rem The GitHub repository this project always pulls from
+rem --------------------------------------------------
+rem Configuration
+rem --------------------------------------------------
+
 set "REPO_URL=https://github.com/Bowe2314/evil-ass-text-editor"
+set "BRANCH="
+set "MAX_RETRIES=3"
 
-rem Always work in the folder this .bat file lives in
 cd /d "%~dp0"
+
+rem --------------------------------------------------
+rem Colors
+rem --------------------------------------------------
+
+for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
+
+set "RESET=%ESC%[0m"
+set "CYAN=%ESC%[96m"
+set "GREEN=%ESC%[92m"
+set "YELLOW=%ESC%[93m"
+set "RED=%ESC%[91m"
+set "GRAY=%ESC%[90m"
+set "WHITE=%ESC%[97m"
+
+cls
+echo.
+echo %CYAN%  EVIL ASS TEXT EDITOR%RESET%
+echo %GRAY%  GitHub Update Utility%RESET%
+echo.
+echo %GRAY%  Repository: %REPO_URL%%RESET%
+echo.
+
+rem --------------------------------------------------
+rem Environment Check
+rem --------------------------------------------------
+
+echo %CYAN%[1/5] Checking environment%RESET%
 
 where git >nul 2>&1
 if errorlevel 1 (
-    echo Git is not installed or not on PATH. Get it from https://git-scm.com
+    echo %RED%  ERROR: Git is not installed or not on PATH.%RESET%
+    echo %YELLOW%  Install Git from https://git-scm.com%RESET%
     goto :fail
 )
+
+echo %GREEN%  Git installation found.%RESET%
+
+where npm >nul 2>&1
+if errorlevel 1 (
+    echo %RED%  ERROR: npm was not found.%RESET%
+    echo %YELLOW%  Install Node.js from https://nodejs.org%RESET%
+    goto :fail
+)
+
+echo %GREEN%  Node.js package manager found.%RESET%
+echo.
+
+rem --------------------------------------------------
+rem Initialize Repository
+rem --------------------------------------------------
+
+echo %CYAN%[2/5] Configuring repository%RESET%
 
 if exist ".git" goto :check_remote
 
-rem --- Folder is not a repository yet: download the project into it ----
-echo This folder is not linked to GitHub yet.
-
-rem Warn if there is anything here besides pull.bat itself
-set "OTHER_FILES="
-for /f "delims=" %%f in ('dir /b /a 2^>nul ^| findstr /v /i /x "pull.bat"') do set "OTHER_FILES=1"
-if not defined OTHER_FILES goto :download
+echo %YELLOW%  This folder is not linked to GitHub yet.%RESET%
 echo.
-echo WARNING: this folder already has files in it. Any file with the
-echo same name as one on GitHub will be replaced by the GitHub version.
-set "OK="
-set /p "OK=Continue? (Y/N): "
-if /i not "%OK%"=="Y" (
-    echo Cancelled. Nothing was changed.
-    goto :fail
+
+rem Check for existing files
+set "OTHER_FILES="
+
+for /f "delims=" %%f in ('dir /b /a 2^>nul ^| findstr /v /i /x "pull.bat"') do (
+    set "OTHER_FILES=1"
 )
 
-:download
+if defined OTHER_FILES (
+    echo %YELLOW%  WARNING: This folder already contains files.%RESET%
+    echo %GRAY%  Files with matching names may be replaced.%RESET%
+    echo.
+
+    set "OK="
+    set /p "OK=  Continue? (Y/N): "
+
+    if /i not "!OK!"=="Y" (
+        echo %YELLOW%  Operation cancelled.%RESET%
+        goto :fail
+    )
+)
+
+echo.
+echo %GRAY%  Initializing Git repository...%RESET%
+
 git init -b main
 if errorlevel 1 goto :fail
-git remote add origin "%REPO_URL%"
-if errorlevel 1 goto :fail
-echo Downloading the project from %REPO_URL%
-git fetch origin
-if errorlevel 1 goto :fail
-
-rem Use whatever branch GitHub has as its default (usually main)
-set "BRANCH=main"
-git remote set-head origin -a >nul 2>&1
-for /f "delims=" %%h in ('git symbolic-ref --short refs/remotes/origin/HEAD 2^>nul') do set "BRANCH=%%h"
-set "BRANCH=%BRANCH:origin/=%"
-git checkout -f -B "%BRANCH%" --track "origin/%BRANCH%"
-if errorlevel 1 goto :fail
-goto :install
 
 :check_remote
-rem Always point at the fixed GitHub repository
+
 git remote get-url origin >nul 2>&1
+
 if errorlevel 1 (
     git remote add origin "%REPO_URL%"
 ) else (
     git remote set-url origin "%REPO_URL%"
 )
+
 if errorlevel 1 goto :fail
 
-for /f "delims=" %%b in ('git branch --show-current') do set "BRANCH=%%b"
-if "%BRANCH%"=="" (
-    echo Could not tell which branch you are on.
+echo %GREEN%  Repository configured.%RESET%
+
+rem --------------------------------------------------
+rem Detect Branch
+rem --------------------------------------------------
+
+echo %GRAY%  Detecting GitHub default branch...%RESET%
+
+git fetch origin
+if errorlevel 1 goto :fail
+
+git remote set-head origin -a >nul 2>&1
+
+for /f "delims=" %%h in ('git symbolic-ref --short refs/remotes/origin/HEAD 2^>nul') do (
+    set "BRANCH=%%h"
+)
+
+if defined BRANCH (
+    set "BRANCH=!BRANCH:origin/=!"
+) else (
+    set "BRANCH=main"
+)
+
+echo %GREEN%  Branch detected: !BRANCH!%RESET%
+echo.
+
+rem --------------------------------------------------
+rem Synchronize Repository
+rem --------------------------------------------------
+
+echo %CYAN%[3/5] Downloading latest changes%RESET%
+
+if not exist ".git\refs\heads\!BRANCH!" (
+    git checkout -f -B "!BRANCH!" --track "origin/!BRANCH!"
+    if errorlevel 1 goto :fail
+
+    goto :install
+)
+
+for /f "delims=" %%b in ('git branch --show-current') do (
+    set "CURRENT_BRANCH=%%b"
+)
+
+if not "!CURRENT_BRANCH!"=="!BRANCH!" (
+    echo %YELLOW%  Switching to default branch...%RESET%
+
+    git checkout "!BRANCH!"
+    if errorlevel 1 goto :fail
+)
+
+echo %GRAY%  Pulling latest GitHub changes...%RESET%
+
+git pull --no-rebase --no-edit --autostash origin "!BRANCH!"
+
+if errorlevel 1 (
+    echo.
+    echo %RED%  ERROR: Git synchronization failed.%RESET%
+    echo %YELLOW%  A merge conflict or local repository issue may exist.%RESET%
+    echo %GRAY%  Resolve the issue and run this updater again.%RESET%
     goto :fail
 )
 
-rem --- Download and merge the latest changes ---------------------------
-echo Getting the latest changes from %REPO_URL%
-rem --autostash keeps any unsaved local edits safe during the pull
-git pull --no-rebase --no-edit --autostash origin "%BRANCH%"
-if errorlevel 1 (
-    echo.
-    echo The pull failed. If git mentions a conflict, fix the files it
-    echo lists, then run pull.bat again.
-    goto :fail
-)
-git branch --set-upstream-to="origin/%BRANCH%" >nul 2>&1
+echo %GREEN%  Repository successfully synchronized.%RESET%
+echo.
+
+rem --------------------------------------------------
+rem Update Dependencies
+rem --------------------------------------------------
 
 :install
-rem --- Reinstall packages (node_modules is not stored on GitHub) -------
-where npm >nul 2>&1
+
+echo %CYAN%[4/5] Updating dependencies%RESET%
+echo.
+
+if not exist "package.json" (
+    echo %YELLOW%  No package.json found. Skipping npm install.%RESET%
+    goto :success
+)
+
+echo %GRAY%  Installing npm packages...%RESET%
+echo.
+
+call npm install
+
 if errorlevel 1 (
     echo.
-    echo npm was not found, so packages were not installed.
-    echo Install Node.js from https://nodejs.org and run "npm install".
+    echo %RED%  ERROR: npm install failed.%RESET%
     goto :fail
 )
-echo.
-echo Installing packages...
-call npm install
-if errorlevel 1 goto :fail
 
 echo.
-echo Done! You have the latest version.
+echo %GREEN%  Dependencies successfully installed.%RESET%
+echo.
+
+rem --------------------------------------------------
+rem Success
+rem --------------------------------------------------
+
+:success
+
+echo %CYAN%[5/5] Update completed%RESET%
+echo.
+echo %GREEN%  ========================================%RESET%
+echo %GREEN%       UPDATE COMPLETED SUCCESSFULLY%RESET%
+echo %GREEN%  ========================================%RESET%
+echo.
+echo %WHITE%  Repository: %REPO_URL%%RESET%
+echo %WHITE%  Branch: !BRANCH!%RESET%
+echo.
+echo %GREEN%  Your project is now up to date.%RESET%
+echo %GRAY%  Local changes were preserved where possible.%RESET%
+echo.
 pause
 exit /b 0
 
+rem --------------------------------------------------
+rem Failure
+rem --------------------------------------------------
+
 :fail
+
 echo.
-echo Pull did NOT finish - read the message above.
+echo %RED%  ========================================%RESET%
+echo %RED%             UPDATE FAILED%RESET%
+echo %RED%  ========================================%RESET%
+echo.
+echo %YELLOW%  Review the error messages above.%RESET%
+echo %GRAY%  No intentional local file deletion was performed.%RESET%
+echo.
 pause
 exit /b 1
+```
