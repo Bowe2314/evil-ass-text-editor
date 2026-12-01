@@ -20,7 +20,27 @@
                 <li id="save-file-btn">Save file</li>
             </ul>
         </div>
-    </div>
+        <div class="m-dropdown" id="view-dropdown">
+            <button class="top-menu-bar-button" id="view-button" data-m-toggle="dropdown">view</button>
+            <ul class="m-dropdown-menu" id="view-dropdown-menu">
+                <li id="settings-btn">Settings</li>
+                <hr>
+                <li id="update-btn">Update</li>
+                <li id="github-btn">Github</li>
+            </ul>
+        </div>
+        </div>
+        <div id="settings-panel" style="display: none;">
+            <label for="theme-select">Theme:</label>
+            <select id="theme-select">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+            </select>
+            <button id="open-themes-btn">Open themes folder</button>
+            <label for="font-size-select">Font Size:</label>
+            <input type="number" id="font-size-select" min="8" max="72" value="14">
+            <button id="close-settings-btn">Close</button>
+        </div>
     <div id="working-area">
         <textarea id="viewer"></textarea>
     </div>

@@ -1,6 +1,5 @@
-const { BrowserWindow, app, ipcMain, dialog } = require('electron')
+const { BrowserWindow, app, ipcMain, dialog, shell } = require('electron')
 const path = require('path');
-const CryptoJS = require('crypto-js');
 const fs = require('fs').promises;
 const key = "U3VwZXJTZWNyZXRFdmlsS2V5VGhpbmd5VGhhdElzVmVyeVNlY3JldEFuZEV2aWxBTkRTaG91bGROb3RCZVNoYXJlZFdpdGhBbnlvbmVPckFueXRoaW5nMTIzIUAjJCVeJiooKV8rSmVzdFRoZUJlc3RLZXlFdmVySWFtTm90S2lkZGluZ1RoaXNJc1RoZUJlc3RLZXlFdmVyQW5kWW91U2hvdWxkVG90YWxseVVzZUl0SWZZb3VXYW50VG9CZUV2aWxBbmRTZWNyZXRpdmVBbmRTdHVmZjEyMzQ1Njc4OTAhQCMkJV4mKigpXys="
 const crypto = require('crypto');
@@ -292,3 +291,19 @@ async function getViewerContent(browserWindow) {
 
     return content;
 }
+
+ipcMain.handle('dialog:openGithub', async () => {
+    const { shell } = require('electron');
+    await shell.openExternal('https://github.com/Bowe2314/evil-ass-text-editor');
+});
+
+ipcMain.handle('dialog:openFolder', async () => {
+    const folderPath = path.join(app.getPath('documents'), 'EATE-themes');
+
+    await fs.mkdir(folderPath, { recursive: true });
+
+    const errorMessage = await shell.openPath(folderPath);
+    if (errorMessage) {
+        throw new Error(errorMessage);
+    }
+});

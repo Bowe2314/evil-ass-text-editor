@@ -1,0 +1,14 @@
+{
+    "name": "example-theme",
+    "Required": {
+        "primary-bg-color": "rgb(20, 21, 23)",
+        "secondary-bg-color": "rgb(38, 39, 41)",
+        "hover-bg-color": "rgb(58, 59, 61)",
+        "primary-text-color": "rgb(255, 255, 255)"
+    },
+    "Optional-enabled": true,
+    "Optional": {
+        "bg-image": "url('https://png.pngtree.com/thumb_back/fh260/background/20240104/pngtree-mystic-blackberry-a-textured-design-on-an-abstract-dark-purple-background-image_13879614.png')",
+        "font-family": "'Courier New', monospace"
+    }
+}
