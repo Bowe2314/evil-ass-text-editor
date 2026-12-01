@@ -4,11 +4,12 @@ node_modules/
 # Logs
 npm-debug.log*
 *.log
-*.bat
 
 # Secrets
 .env
 
+eslint.config.js
+*.bat
 dist/
 out/
 node_modules/
