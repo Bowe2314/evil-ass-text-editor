@@ -35,7 +35,7 @@ npm run make:portable
 <h1>Or just download it here:</h1>
 
 <div align="center">
-<a href="https://github.com/Bowe2314/evil-ass-text-editor/releases/download/new/Evil_ass_text_editor.1.0.0.exe">
+<a href="https://github.com/Bowe2314/evil-ass-text-editor/releases/latest/download/Evil_ass_text_editor.exe">
 <img
 width="364"
 height="100"
