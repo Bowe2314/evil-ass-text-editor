@@ -8,4 +8,6 @@ npm-debug.log*
 # Secrets
 .env
 
+dist/
 out/
+node_modules/
