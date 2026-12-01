@@ -13,3 +13,20 @@ document.querySelectorAll('#top-menu-bar .m-dropdown').forEach((dropdown) => {
     
     toggleButton.addEventListener('click', (event) => event.stopPropagation());
 });
+
+document.getElementById('open-file-btn').addEventListener('click', async () => {
+    const result = await window.electronAPI.openFile();
+
+    if (result) {
+        console.log('Loaded file from:', result.filePath);
+        document.getElementById('viewer').value = result.content;
+    }
+});
+
+document.getElementById('save-file-btn').addEventListener('click', async () => {
+    const result = await window.electronAPI.saveFile();
+
+    if (result) {
+        console.log('Saved file to:', result.filePath);
+    }
+});
