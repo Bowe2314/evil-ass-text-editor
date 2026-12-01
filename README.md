@@ -11,3 +11,16 @@
 </ul>
 <br>
 <p>Please dont use this program it dokkie</p>
+<div align="center">
+<a href="https://github.com/Bowe2314/evil-ass-text-editor/releases/download/new/Evil_ass_text_editor.1.0.0.exe">
+<img
+width="364"
+height="100"
+alt="Download EATE"
+src="https://github.com/user-attachments/assets/82db78f4-6630-4b08-aa29-fdcca36e8cc9"
+/>
+</a>
+
+DOWNLOAD EATE
+
+</div>
